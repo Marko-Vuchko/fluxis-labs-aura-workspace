@@ -1,5 +1,6 @@
-# Render Free spins down after 15 minutes idle. Public-repo Actions minutes
-# are free, so this ping keeps the Python engine warm without a paid plan.
+# Best-effort wake ping for the Render Free engine (spins down after 15 min idle).
+# GitHub runs this schedule every few hours in practice, not every 5 minutes,
+# so it does not guarantee a warm instance. The Boot Screen covers cold starts.
 name: Keep engine awake
 
 on:
@@ -18,19 +19,33 @@ jobs:
   ping:
     name: Ping Render health
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 10
     steps:
       - name: GET /health
         env:
           ENGINE_HEALTH_URL: https://aura-workspace-api.onrender.com/health
+          RETRY_DELAYS: "20 40 60"
         run: |
           set -euo pipefail
-          for attempt in 1 2 3; do
-            if curl -fsS --max-time 90 -H "Accept: application/json" "$ENGINE_HEALTH_URL"; then
+          only_throttled=true
+          for delay in $RETRY_DELAYS 0; do
+            code=$(curl -sS --max-time 90 -H "Accept: application/json" \
+              -D headers.txt -o body.txt -w '%{http_code}' "$ENGINE_HEALTH_URL") || code=000
+            if [ "$code" = "200" ]; then
+              cat body.txt
               echo
               exit 0
             fi
-            echo "health ping attempt ${attempt} failed" >&2
-            sleep 8
+            echo "health ping failed: HTTP ${code}" >&2
+            # Names the Render edge as the source when it answers for a sleeping service.
+            grep -i '^x-render-routing:' headers.txt >&2 || true
+            [ "$code" = "429" ] || only_throttled=false
+            sleep "$delay"
           done
+          # Render's edge throttles wake-ups from shared GitHub runner IPs. That says
+          # nothing about engine health, so warn instead of failing the run.
+          if [ "$only_throttled" = true ]; then
+            echo "::warning::Render throttled every ping (HTTP 429); engine state unknown."
+            exit 0
+          fi
           exit 1

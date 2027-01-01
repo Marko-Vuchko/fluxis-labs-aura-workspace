@@ -52,7 +52,7 @@ curl -sS https://aura-workspace-api.onrender.com/health
 
 Očekuj JSON telemetriju, ne HTML. `/api/simulate` bez `X-Aura-Key` mora da padne. Ne izlaži taj URL u frontend kod.
 
-Free instanca spava posle 15 min bez saobraćaja (cold start do ~60 s). Workflow `.github/workflows/keep-engine-awake.yml` pinguje `GET /health` svakih 5 min da instanca ostane budna. Ako ping kasni, Boot Screen i dalje čeka do 90 s, a Vercel `/api/health` drži upstream 50 s umesto da prekine na 10 s.
+Free instanca spava posle 15 min bez saobraćaja (cold start do ~60 s). Workflow `.github/workflows/keep-engine-awake.yml` povremeno pinguje `GET /health`, ali ne garantuje budnu instancu: GitHub raspored u praksi pokreće na nekoliko sati, a Render ume da odbije ping sa GitHub runnera (HTTP 429, prijavljuje se kao upozorenje, ne kao pad). Kad instanca spava, Boot Screen i dalje čeka do 90 s, a Vercel `/api/health` drži upstream 50 s umesto da prekine na 10 s.
 
 ## 2. Vercel env varijable (frontend)
 
