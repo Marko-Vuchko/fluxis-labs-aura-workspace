@@ -84,15 +84,13 @@ pip install -r requirements-dev.txt
 cd ..
 ```
 
-Copy `.env.example` to `.env.local` and set `AURA_API_SECRET` to the same value the API will use.
+Copy `.env.example` to `.env.local`. Next.js and the local API both read `AURA_API_SECRET` from that file. A variable already set in the terminal takes precedence.
 
 ### One command
 
 From the repository root (Windows PowerShell):
 
 ```powershell
-$env:AURA_API_SECRET = "dev-secret"
-$env:AURA_ENV = "development"
 npm run dev:all
 ```
 

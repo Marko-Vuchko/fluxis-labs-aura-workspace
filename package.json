@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "dev:api": "backend\\.venv\\Scripts\\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend --reload-include \"*.py\" --reload-exclude .venv --reload-exclude __pycache__",
+    "dev:api": "backend\\.venv\\Scripts\\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000 --env-file .env.local --reload --reload-dir backend --reload-include \"*.py\" --reload-exclude .venv --reload-exclude __pycache__",
     "dev:all": "concurrently -n next,api -c cyan,magenta --restart-tries 10 --restart-after 1000 \"npm run dev\" \"npm run dev:api\"",
     "build": "next build",
     "start": "next start",
